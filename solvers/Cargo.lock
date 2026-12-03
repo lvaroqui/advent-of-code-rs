@@ -921,6 +921,7 @@ dependencies = [
  "year2024_day19",
  "year2026_day01",
  "year2026_day02",
+ "year2026_day03",
 ]
 
 [[package]]
@@ -966,9 +967,9 @@ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
 name = "itertools"
-version = "0.13.0"
+version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "413ee7dfc52ee1a4949ceeb7dbc8a33f2d6c088194d9f922fb8318faf1f01186"
+checksum = "8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc"
 dependencies = [
  "either",
 ]
@@ -2690,6 +2691,15 @@ dependencies = [
 
 [[package]]
 name = "year2026_day02"
+version = "0.1.0"
+dependencies = [
+ "chumsky",
+ "common",
+ "itertools",
+]
+
+[[package]]
+name = "year2026_day03"
 version = "0.1.0"
 dependencies = [
  "chumsky",

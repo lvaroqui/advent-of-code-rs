@@ -182,6 +182,16 @@ impl Vec2 {
         ]
         .into_iter()
     }
+
+    pub fn scalar(self, other: Self) -> i64 {
+        self.x * other.x + self.y * other.y
+    }
+}
+
+impl std::fmt::Display for Vec2 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "({}, {})", self.x, self.y)
+    }
 }
 
 impl std::ops::Add for Vec2 {

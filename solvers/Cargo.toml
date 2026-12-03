@@ -3,7 +3,7 @@ members = ["common", "cli", "imports", "years/*/day*"]
 resolver = "2"
 
 [workspace.dependencies]
-itertools = "0.13"
+itertools = "0.15"
 regex = "1.11"
 chumsky = "0.9.3"
 strum = "0.26.3"
