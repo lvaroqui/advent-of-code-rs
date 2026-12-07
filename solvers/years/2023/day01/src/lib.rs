@@ -1,6 +1,6 @@
 use common::prelude::*;
 
-register_solver!(2023, 1, Solver);
+register_solver!(Solver);
 
 pub struct Solver;
 

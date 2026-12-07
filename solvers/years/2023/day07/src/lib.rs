@@ -3,7 +3,7 @@ use std::{cmp::Ordering, str::FromStr};
 use common::prelude::*;
 use itertools::Itertools;
 
-register_solver!(2023, 7, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 #[derive(Debug, Clone, Copy, strum_macros::FromRepr, PartialEq, Eq, PartialOrd, Ord)]

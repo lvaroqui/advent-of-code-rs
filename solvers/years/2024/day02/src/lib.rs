@@ -2,7 +2,7 @@ use common::prelude::*;
 
 use chumsky::prelude::*;
 
-register_solver!(2024, 2, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl MonoDaySolver for Solver {
@@ -54,3 +54,17 @@ fn is_valid_with_one_removed(line: &[i32]) -> bool {
         is_valid(&l)
     })
 }
+
+const EXAMPLE: &str = indoc! {"
+    7 6 4 2 1
+    1 2 7 8 9
+    9 7 6 2 1
+    1 3 2 4 5
+    8 6 4 4 1
+    1 3 6 7 9
+"};
+
+register_examples!(
+    part_1: EXAMPLE => 2,
+    part_2: EXAMPLE => 4,
+);

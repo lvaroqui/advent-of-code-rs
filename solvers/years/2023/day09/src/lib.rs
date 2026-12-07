@@ -4,7 +4,7 @@ use common::prelude::*;
 use itertools::Itertools;
 use std::ops::{Add, Sub};
 
-register_solver!(2023, 9, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl DualDaySolver for Solver {

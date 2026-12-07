@@ -2,7 +2,7 @@ use common::prelude::*;
 use rayon::prelude::*;
 use take_until::TakeUntilExt;
 
-register_solver!(2022, 8, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 type Map = Vec<Vec<u32>>;

@@ -1,6 +1,6 @@
 use common::prelude::*;
 
-register_solver!(2022, 10, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 enum Op {

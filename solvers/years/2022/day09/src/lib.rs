@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-register_solver!(2022, 9, Solver);
+register_solver!(Solver);
 use common::prelude::*;
 
 pub struct Solver;

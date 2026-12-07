@@ -1,6 +1,6 @@
 use std::{cell::RefCell, collections::VecDeque};
 
-register_solver!(2022, 11, Solver);
+register_solver!(Solver);
 use common::prelude::*;
 
 pub struct Solver;

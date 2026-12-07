@@ -5,7 +5,7 @@ use common::prelude::*;
 
 use itertools::Itertools;
 
-register_solver!(2023, 8, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 #[derive(Debug, Clone, Copy)]

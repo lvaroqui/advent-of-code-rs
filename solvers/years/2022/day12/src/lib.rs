@@ -1,7 +1,7 @@
 use common::prelude::*;
 use petgraph::{algo::dijkstra, graphmap::GraphMap, visit::Reversed, Directed};
 
-register_solver!(2022, 12, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 type Map = Vec<Vec<u8>>;

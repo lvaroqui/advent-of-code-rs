@@ -80,6 +80,24 @@ pub enum DaySolverImpl {
     Dual(Box<dyn DualDaySolver>),
 }
 
+impl DaySolverImpl {
+    /// Solves one part. A mono solver solves both parts and drops the other one.
+    pub fn solve_part(&self, part: Part, input: &str) -> PartResult {
+        match (self, part) {
+            (DaySolverImpl::Mono(s), Part::One) => s.solve(input).0,
+            (DaySolverImpl::Mono(s), Part::Two) => s.solve(input).1,
+            (DaySolverImpl::Dual(s), Part::One) => s.solve_1(input),
+            (DaySolverImpl::Dual(s), Part::Two) => s.solve_2(input),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Part {
+    One,
+    Two,
+}
+
 pub struct UnimplementedSolver;
 
 impl MonoDaySolver for UnimplementedSolver {

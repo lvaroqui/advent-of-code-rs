@@ -10,7 +10,7 @@ use itertools::Itertools;
 use pathfinding::directed::astar::astar_bag;
 use petgraph::{algo::astar, prelude::*};
 
-register_solver!(2024, 16, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl MonoDaySolver for Solver {
@@ -51,7 +51,7 @@ impl MonoDaySolver for Solver {
     }
 }
 
-register_solver!(2024, 16, SolverPetgraph, "petgraph");
+register_solver!(SolverPetgraph, "petgraph");
 pub struct SolverPetgraph;
 
 impl MonoDaySolver for SolverPetgraph {
@@ -171,3 +171,28 @@ fn parser() -> impl Parser<char, Map<Cell>, Error = Simple<char>> {
         .map(Map::new)
         .then_ignore(end())
 }
+
+const EXAMPLE: &str = indoc! {"
+    #################
+    #...#...#...#..E#
+    #.#.#.#.#.#.#.#.#
+    #.#.#.#...#...#.#
+    #.#.#.#.###.#.#.#
+    #...#.#.#.....#.#
+    #.#.#.#.#.#####.#
+    #.#...#.#.#.....#
+    #.#.#####.#.###.#
+    #.#.#.......#...#
+    #.#.###.#####.###
+    #.#.#...#.....#.#
+    #.#.#.#####.###.#
+    #.#.#.........#.#
+    #.#.#.#########.#
+    #S#.............#
+    #################
+"};
+
+register_examples!(
+    part_1: EXAMPLE => 11048,
+    part_2: EXAMPLE => 64,
+);

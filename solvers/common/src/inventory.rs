@@ -1,6 +1,9 @@
-use std::collections::{BTreeMap, HashMap};
+use std::{
+    collections::{BTreeMap, HashMap},
+    fmt::Display,
+};
 
-use crate::{DaySolver, DaySolverImpl};
+use crate::{DaySolver, DaySolverImpl, Part};
 
 pub use inventory::submit;
 
@@ -14,21 +17,127 @@ pub struct RegisteredSolver {
 
 inventory::collect!(RegisteredSolver);
 
+/// Registers a solver for the day of the current crate, with an optional label:
+/// `register_solver!(Solver)` or `register_solver!(SolverPetgraph, "petgraph")`.
 #[macro_export]
 macro_rules! register_solver {
-    ($year:tt, $day:tt, $constructor:tt) => {
-        $crate::inventory::submit! {
-            $crate::inventory::RegisteredSolver { day: $day, year: $year, constructor: || ($constructor).to_day_solver_impl(), label: None }
-        }
+    ($constructor:expr) => {
+        $crate::register_solver!(@impl $constructor, None);
     };
-    ($year:tt, $day:tt, $constructor:tt, $label:literal) => {
+    ($constructor:expr, $label:literal) => {
+        $crate::register_solver!(@impl $constructor, Some($label));
+    };
+    (@impl $constructor:expr, $label:expr) => {
         $crate::inventory::submit! {
-            $crate::inventory::RegisteredSolver { day: $day, year: $year, constructor: || ($constructor).to_day_solver_impl(), label: Some($label) }
+            $crate::inventory::RegisteredSolver {
+                year: $crate::inventory::year_and_day(env!("CARGO_PKG_NAME")).0,
+                day: $crate::inventory::year_and_day(env!("CARGO_PKG_NAME")).1,
+                constructor: || ($constructor).to_day_solver_impl(),
+                label: $label,
+            }
         }
     };
 }
 
 pub use register_solver;
+
+pub struct Example {
+    pub part: Part,
+    pub input: &'static str,
+    pub expected: &'static (dyn Display + Sync),
+}
+
+/// Holds the examples of one `register_examples!` call, in source order.
+pub struct RegisteredExamples {
+    pub year: u16,
+    pub day: u8,
+    pub examples: &'static [Example],
+}
+
+inventory::collect!(RegisteredExamples);
+
+/// Registers the puzzle examples of the day of the current crate, with their expected answers.
+/// A part can have several examples.
+///
+/// ```ignore
+/// register_examples!(
+///     part_1: EXAMPLE => 11,
+///     part_2: include_str!("../example_2.txt") => "4,6,3",
+/// );
+/// ```
+#[macro_export]
+macro_rules! register_examples {
+    (@part part_1) => { $crate::Part::One };
+    (@part part_2) => { $crate::Part::Two };
+    ($($part:ident: $input:expr => $expected:expr),* $(,)?) => {
+        $crate::inventory::submit! {
+            $crate::inventory::RegisteredExamples {
+                year: $crate::inventory::year_and_day(env!("CARGO_PKG_NAME")).0,
+                day: $crate::inventory::year_and_day(env!("CARGO_PKG_NAME")).1,
+                examples: &[$(
+                    $crate::inventory::Example {
+                        part: $crate::register_examples!(@part $part),
+                        input: $input,
+                        expected: &$expected,
+                    },
+                )*],
+            }
+        }
+    };
+}
+
+pub use register_examples;
+
+/// Returns the examples registered for this part of the day.
+pub fn examples(year: u16, day: u8, part: Part) -> impl Iterator<Item = &'static Example> {
+    inventory::iter::<RegisteredExamples>
+        .into_iter()
+        .filter(move |r| r.year == year && r.day == day)
+        .flat_map(|r| r.examples)
+        .filter(move |e| e.part == part)
+}
+
+const CRATE_NAME_ERROR: &str = "day crate names must look like `year2024_day07`";
+
+/// Reads the year and the day from a day crate name like `year2024_day07`.
+///
+/// Runs at compile time, so a bad crate name fails the build.
+#[doc(hidden)]
+pub const fn year_and_day(crate_name: &str) -> (u16, u8) {
+    let bytes = crate_name.as_bytes();
+    let i = skip_prefix(bytes, 0, b"year");
+    let (year, i) = parse_number(bytes, i);
+    let i = skip_prefix(bytes, i, b"_day");
+    let (day, i) = parse_number(bytes, i);
+    if i != bytes.len() || year > u16::MAX as u32 || day > u8::MAX as u32 {
+        panic!("{}", CRATE_NAME_ERROR);
+    }
+    (year as u16, day as u8)
+}
+
+const fn skip_prefix(bytes: &[u8], start: usize, prefix: &[u8]) -> usize {
+    let mut i = 0;
+    while i < prefix.len() {
+        if start + i >= bytes.len() || bytes[start + i] != prefix[i] {
+            panic!("{}", CRATE_NAME_ERROR);
+        }
+        i += 1;
+    }
+    start + prefix.len()
+}
+
+const fn parse_number(bytes: &[u8], start: usize) -> (u32, usize) {
+    let mut i = start;
+    let mut number = 0u32;
+    while i < bytes.len() && bytes[i].is_ascii_digit() && i - start < 9 {
+        number = number * 10 + (bytes[i] - b'0') as u32;
+        i += 1;
+    }
+    if i == start {
+        panic!("{}", CRATE_NAME_ERROR);
+    }
+    (number, i)
+}
 
 type YearSolverMap = BTreeMap<u16, DaySolverMap>;
 

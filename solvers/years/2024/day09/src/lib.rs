@@ -5,7 +5,7 @@ use common::prelude::*;
 use chumsky::prelude::*;
 use itertools::Itertools;
 
-register_solver!(2024, 9, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl DualDaySolver for Solver {
@@ -143,3 +143,12 @@ fn parser() -> impl Parser<char, Vec<u8>, Error = Simple<char>> {
 
     digit.repeated()
 }
+
+const EXAMPLE: &str = indoc! {"
+    2333133121414131402
+"};
+
+register_examples!(
+    part_1: EXAMPLE => 1928,
+    part_2: EXAMPLE => 2858,
+);

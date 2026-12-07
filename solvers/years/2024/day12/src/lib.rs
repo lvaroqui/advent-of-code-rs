@@ -8,7 +8,7 @@ use common::{
 use chumsky::prelude::*;
 use itertools::Itertools;
 
-register_solver!(2024, 12, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl DualDaySolver for Solver {
@@ -174,3 +174,21 @@ fn parser() -> impl Parser<char, Map<char>, Error = Simple<char>> {
 
     line.separated_by(text::newline()).map(Map::new)
 }
+
+const EXAMPLE: &str = indoc! {"
+    RRRRIICCFF
+    RRRRIICCCF
+    VVRRRCCFFF
+    VVRCCCJFFF
+    VVVVCJJCFE
+    VVIVCCJJEE
+    VVIIICJJEE
+    MIIIIIJJEE
+    MIIISIJEEE
+    MMMISSJEEE
+"};
+
+register_examples!(
+    part_1: EXAMPLE => 1930,
+    part_2: EXAMPLE => 1206,
+);

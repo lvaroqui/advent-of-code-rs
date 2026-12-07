@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use chumsky::prelude::*;
 use common::prelude::*;
 
-register_solver!(2023, 4, Solver);
+register_solver!(Solver);
 
 pub struct Solver;
 

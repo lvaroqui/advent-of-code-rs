@@ -1,7 +1,7 @@
 use common::prelude::*;
 use itertools::Itertools;
 
-register_solver!(2022, 1, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl MonoDaySolver for Solver {

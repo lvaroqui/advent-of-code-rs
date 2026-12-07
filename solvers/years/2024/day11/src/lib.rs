@@ -1,6 +1,6 @@
 use common::{math_helper::num_digits_in_base_10, prelude::*};
 
-register_solver!(2024, 11, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl DualDaySolver for Solver {
@@ -41,3 +41,12 @@ fn compute(iteration: u32, value: u64) -> u64 {
         compute(next, value * 2024)
     }
 }
+
+const EXAMPLE: &str = indoc! {"
+    125 17
+"};
+
+register_examples!(
+    part_1: EXAMPLE => 55312,
+    part_2: EXAMPLE => 65601038650482u64,
+);

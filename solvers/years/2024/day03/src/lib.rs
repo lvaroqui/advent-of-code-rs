@@ -2,7 +2,7 @@ use common::prelude::*;
 
 use regex::Regex;
 
-register_solver!(2024, 3, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl DualDaySolver for Solver {
@@ -54,3 +54,16 @@ impl MulParser {
         captures.map(|c| (c[1].parse().unwrap(), c[2].parse().unwrap()))
     }
 }
+
+const EXAMPLE_1: &str = indoc! {"
+    xmul(2,4)%&mul[3,7]!@^do_not_mul(5,5)+mul(32,64]then(mul(11,8)mul(8,5))
+"};
+
+const EXAMPLE_2: &str = indoc! {"
+    xmul(2,4)&mul[3,7]!^don't()_mul(5,5)+mul(32,64](mul(11,8)undo()?mul(8,5))
+"};
+
+register_examples!(
+    part_1: EXAMPLE_1 => 161,
+    part_2: EXAMPLE_2 => 48,
+);

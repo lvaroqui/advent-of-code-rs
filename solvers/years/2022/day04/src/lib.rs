@@ -1,6 +1,6 @@
 use std::ops::RangeInclusive;
 
-register_solver!(2022, 4, Solver);
+register_solver!(Solver);
 use common::prelude::*;
 
 pub struct Solver;

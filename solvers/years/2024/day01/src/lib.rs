@@ -1,6 +1,6 @@
 use common::prelude::*;
 
-register_solver!(2024, 1, Solver);
+register_solver!(Solver);
 
 pub struct Solver;
 
@@ -34,3 +34,17 @@ impl MonoDaySolver for Solver {
         (PartResult::new(res1), PartResult::new(res2))
     }
 }
+
+const EXAMPLE: &str = indoc! {"
+    3   4
+    4   3
+    2   5
+    1   3
+    3   9
+    3   3
+"};
+
+register_examples!(
+    part_1: EXAMPLE => 11,
+    part_2: EXAMPLE => 31,
+);

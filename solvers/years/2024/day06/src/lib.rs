@@ -11,7 +11,7 @@ use common::{
 
 use chumsky::prelude::*;
 
-register_solver!(2024, 6, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl DualDaySolver for Solver {
@@ -167,3 +167,21 @@ fn parser() -> impl Parser<char, Map<Element>, Error = Simple<char>> {
         .map(Map::new)
         .then_ignore(end())
 }
+
+const EXAMPLE: &str = indoc! {"
+    ....#.....
+    .........#
+    ..........
+    ..#.......
+    .......#..
+    ..........
+    .#..^.....
+    ........#.
+    #.........
+    ......#...
+"};
+
+register_examples!(
+    part_1: EXAMPLE => 41,
+    part_2: EXAMPLE => 6,
+);

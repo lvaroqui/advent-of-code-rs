@@ -3,7 +3,7 @@ use common::prelude::*;
 use chumsky::prelude::*;
 use itertools::Itertools;
 
-register_solver!(2024, 17, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl DualDaySolver for Solver {
@@ -165,3 +165,24 @@ fn parser() -> impl Parser<char, Machine, Error = Simple<char>> {
             output: tinyvec::tiny_vec!([u8; 16]),
         })
 }
+
+const EXAMPLE_1: &str = indoc! {"
+    Register A: 729
+    Register B: 0
+    Register C: 0
+
+    Program: 0,1,5,4,3,0
+"};
+
+const EXAMPLE_2: &str = indoc! {"
+    Register A: 117440
+    Register B: 0
+    Register C: 0
+
+    Program: 0,3,5,4,3,0
+"};
+
+register_examples!(
+    part_1: EXAMPLE_1 => "4,6,3,5,6,3,5,2,1,0",
+    part_2: EXAMPLE_2 => 117440,
+);

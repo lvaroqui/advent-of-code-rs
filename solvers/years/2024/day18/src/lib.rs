@@ -9,7 +9,7 @@ use common::{
 use chumsky::prelude::*;
 use pathfinding::prelude::astar;
 
-register_solver!(2024, 18, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl DualDaySolver for Solver {
@@ -98,3 +98,10 @@ fn parser() -> impl Parser<char, Input, Error = Simple<char>> {
             bytes: bytes.into_iter().enumerate().map(|(i, v)| (v, i)).collect(),
         })
 }
+
+const EXAMPLE: &str = include_str!("../example.txt");
+
+register_examples!(
+    part_1: EXAMPLE => 22,
+    part_2: EXAMPLE => "6,1",
+);

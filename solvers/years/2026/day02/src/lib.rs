@@ -1,6 +1,6 @@
 use common::prelude::*;
 
-register_solver!(2026, 2, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 const COLOR_COUNT: i32 = 6;
@@ -51,3 +51,16 @@ impl DualDaySolver for Solver {
         PartResult::new(res)
     }
 }
+
+const EXAMPLE_1: &str = indoc! {"
+    obbvb
+"};
+
+const EXAMPLE_2: &str = indoc! {"
+    rybryb
+"};
+
+register_examples!(
+    part_1: EXAMPLE_1 => 16,
+    part_2: EXAMPLE_2 => 32,
+);

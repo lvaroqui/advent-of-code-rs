@@ -4,7 +4,7 @@ use chumsky::prelude::*;
 use itertools::{repeat_n, Itertools};
 use rayon::prelude::*;
 
-register_solver!(2024, 7, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl DualDaySolver for Solver {
@@ -33,7 +33,7 @@ impl DualDaySolver for Solver {
     }
 }
 
-register_solver!(2024, 7, SolverIterativeBruteForce, "iterative");
+register_solver!(SolverIterativeBruteForce, "iterative");
 pub struct SolverIterativeBruteForce;
 
 impl DualDaySolver for SolverIterativeBruteForce {
@@ -168,3 +168,20 @@ fn parser() -> impl Parser<char, Vec<Equation>, Error = Simple<char>> {
 
     equation.separated_by(text::newline())
 }
+
+const EXAMPLE: &str = indoc! {"
+    190: 10 19
+    3267: 81 40 27
+    83: 17 5
+    156: 15 6
+    7290: 6 8 6 15
+    161011: 16 10 13
+    192: 17 8 14
+    21037: 9 7 18 13
+    292: 11 6 16 20
+"};
+
+register_examples!(
+    part_1: EXAMPLE => 3749,
+    part_2: EXAMPLE => 11387,
+);

@@ -4,7 +4,7 @@ use common::prelude::*;
 use chumsky::prelude::*;
 use itertools::Itertools;
 
-register_solver!(2024, 19, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl MonoDaySolver for Solver {
@@ -90,3 +90,21 @@ fn parser() -> impl Parser<char, Input, Error = Simple<char>> {
         .then(designs)
         .map(|(patterns, designs)| Input { patterns, designs })
 }
+
+const EXAMPLE: &str = indoc! {"
+    r, wr, b, g, bwu, rb, gb, br
+
+    brwrr
+    bggr
+    gbbr
+    rrbgbr
+    ubwu
+    bwurrg
+    brgr
+    bbrgwb
+"};
+
+register_examples!(
+    part_1: EXAMPLE => 6,
+    part_2: EXAMPLE => 16,
+);

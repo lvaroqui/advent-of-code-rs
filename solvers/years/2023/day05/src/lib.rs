@@ -4,7 +4,7 @@ use chumsky::prelude::*;
 use common::prelude::*;
 use range_collections::{range_set::RangeSetRange, RangeSet2};
 
-register_solver!(2023, 5, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 #[derive(Debug, Clone, Copy)]

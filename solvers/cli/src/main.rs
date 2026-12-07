@@ -1,14 +1,17 @@
 use std::{
-    fs::OpenOptions,
     io::{Read, Write},
-    path::{Path, PathBuf},
+    panic::{self, AssertUnwindSafe},
+    path::PathBuf,
     time::{Duration, Instant},
 };
 
 use anyhow::{bail, Context};
 use clap::Parser;
 use comfy_table::{modifiers::UTF8_ROUND_CORNERS, presets::UTF8_FULL, Table};
-use common::{inventory::LabelQuery, DaySolver, PartResult, UnimplementedSolver};
+use common::{
+    inventory::{self, LabelQuery},
+    DaySolver, Part, UnimplementedSolver,
+};
 #[allow(unused_imports)]
 use common::{DaySolverImpl, DualDaySolver, MonoDaySolver};
 use maybe_shared::MaybeShared;
@@ -25,6 +28,7 @@ struct Args {
     #[arg(short, long, num_args = 1.., value_delimiter = ',')]
     label: Option<Vec<String>>,
 
+    /// Check the solvers against the puzzle examples, instead of solving the real input
     #[arg(short, long)]
     test: bool,
 
@@ -105,16 +109,8 @@ fn main() -> anyhow::Result<()> {
                     Some(label) => label.to_string(),
                     None => "-".to_string(),
                 },
-                format!(
-                    "{}{}",
-                    validated_to_string(result.part_1_validated),
-                    result.part_1,
-                ),
-                format!(
-                    "{}{}",
-                    validated_to_string(result.part_2_validated),
-                    result.part_2,
-                ),
+                result.part_1.to_string(),
+                result.part_2.to_string(),
                 match result.stats {
                     MaybeShared::Shared(stats) => format!("{:?}", stats),
                     MaybeShared::Separate(stats_1, stats_2) => {
@@ -130,65 +126,101 @@ fn main() -> anyhow::Result<()> {
 
     println!("{table}");
 
+    let failed = results.iter().map(|r| r.failed).sum::<usize>();
+    if failed > 0 {
+        bail!("{failed} example(s) failed");
+    }
+
     Ok(())
 }
 
-fn validated_to_string(validated: Option<bool>) -> impl std::fmt::Display {
-    match validated {
-        Some(true) => "✅ ",
-        Some(false) => "❌ ",
-        None => "",
-    }
-}
-
 fn solve(solver: &DaySolver, test: bool) -> anyhow::Result<DayResult> {
-    let runner = if test {
-        get_test_io_driver(solver.year, solver.day)?
-    } else {
-        get_online_io_driver(solver.year, solver.day)?
-    };
-    let inputs = runner.get_inputs();
-    let inputs = inputs.map(|s| s.trim_end());
+    if test {
+        return Ok(check_examples(solver));
+    }
+
+    let input = get_input(solver.year, solver.day)?;
+    let input = input.trim_end();
     let (part_1, part_2, stats) = match &solver.implementation {
-        DaySolverImpl::Mono(s) => match inputs {
-            MaybeShared::Shared(input) => {
-                let ((part_1, part_2), stats) = instrument(|| s.solve(input));
-                (part_1, part_2, MaybeShared::Shared(stats))
-            }
-            MaybeShared::Separate(first, second) => {
-                let ((part_1, _), stats_1) = instrument(|| s.solve(first));
-                let ((_, part_2), stats_2) = instrument(|| s.solve(second));
-                (part_1, part_2, MaybeShared::Separate(stats_1, stats_2))
-            }
-        },
+        DaySolverImpl::Mono(s) => {
+            let ((part_1, part_2), stats) = instrument(|| s.solve(input));
+            (part_1, part_2, MaybeShared::Shared(stats))
+        }
         DaySolverImpl::Dual(s) => {
-            let (part_1, stats_1) = instrument(|| s.solve_1(inputs.first()));
-            let (part_2, stats_2) = instrument(|| s.solve_2(inputs.second()));
+            let (part_1, stats_1) = instrument(|| s.solve_1(input));
+            let (part_2, stats_2) = instrument(|| s.solve_2(input));
 
             (part_1, part_2, MaybeShared::Separate(stats_1, stats_2))
         }
     };
 
-    let part_1_validated = part_1
-        .resolved()
-        .and_then(|r| runner.validate(Part::One, &r));
-    let part_2_validated = part_2
-        .resolved()
-        .and_then(|r| runner.validate(Part::Two, &r));
-
     Ok(DayResult {
         day: solver.day,
         year: solver.year,
         label: solver.label,
-        part_1,
-        part_1_validated,
-        part_2,
-        part_2_validated,
+        part_1: part_1.to_string(),
+        part_2: part_2.to_string(),
+        failed: 0,
         stats,
     })
 }
 
-fn get_online_io_driver(year: u16, day: u8) -> anyhow::Result<Box<dyn IODriver>> {
+/// Runs the solver on the examples of its day, and compares its answers with the expected ones.
+fn check_examples(solver: &DaySolver) -> DayResult {
+    let (part_1, stats_1, failed_1) = check_part(solver, Part::One);
+    let (part_2, stats_2, failed_2) = check_part(solver, Part::Two);
+
+    DayResult {
+        day: solver.day,
+        year: solver.year,
+        label: solver.label,
+        part_1,
+        part_2,
+        failed: failed_1 + failed_2,
+        stats: MaybeShared::Separate(stats_1, stats_2),
+    }
+}
+
+/// Checks the examples of one part.
+/// Returns one line per example, the total solving time, and the number of failed examples.
+fn check_part(solver: &DaySolver, part: Part) -> (String, Duration, usize) {
+    let mut lines = Vec::new();
+    let mut total = Duration::ZERO;
+    let mut failed = 0;
+
+    for example in inventory::examples(solver.year, solver.day, part) {
+        let input = example.input.trim_end();
+        let (answer, duration) = instrument(|| {
+            panic::catch_unwind(AssertUnwindSafe(|| {
+                solver.implementation.solve_part(part, input)
+            }))
+        });
+        total += duration;
+
+        let expected = example.expected.to_string();
+        lines.push(match answer.map(|a| a.resolved()) {
+            Ok(Some(answer)) if answer == expected => format!("✅ {answer}"),
+            Ok(answer) => {
+                failed += 1;
+                let answer = answer.as_deref().unwrap_or("Unresolved");
+                format!("❌ {answer} (expected {expected})")
+            }
+            Err(_) => {
+                failed += 1;
+                format!("❌ panicked (expected {expected})")
+            }
+        });
+    }
+
+    if lines.is_empty() {
+        lines.push("no example".to_string());
+    }
+
+    (lines.join("\n"), total, failed)
+}
+
+/// Reads the puzzle input, and downloads it from the AoC website on first use.
+fn get_input(year: u16, day: u8) -> anyhow::Result<String> {
     let mut path = PathBuf::from("inputs").join(year.to_string());
     std::fs::create_dir_all(&path)?;
     path.push(day.to_string());
@@ -217,102 +249,19 @@ fn get_online_io_driver(year: u16, day: u8) -> anyhow::Result<Box<dyn IODriver>>
         }
     }
 
-    struct RealRunner {
-        input: String,
-    }
-
-    impl IODriver for RealRunner {
-        fn get_inputs(&self) -> MaybeShared<&str> {
-            MaybeShared::Shared(&self.input)
-        }
-    }
-
-    Ok(Box::new(RealRunner {
-        input: std::fs::read_to_string(path)?,
-    }))
-}
-
-fn get_test_io_driver(year: u16, day: u8) -> anyhow::Result<Box<dyn IODriver>> {
-    let mut path = PathBuf::from("tests").join(year.to_string());
-    std::fs::create_dir_all(&path)?;
-    path.push(day.to_string());
-    std::fs::create_dir_all(&path)?;
-
-    let open_or_create_and_read = |p: &Path, create: bool| -> anyhow::Result<String> {
-        let mut buf = String::new();
-        let _ = OpenOptions::new()
-            .create(create)
-            .append(true)
-            .read(true)
-            .open(p)
-            .and_then(|mut f| f.read_to_string(&mut buf));
-
-        if create && buf.is_empty() {
-            eprintln!("{} is empty...", p.display());
-        }
-
-        Ok(buf)
-    };
-
-    let input_1 = open_or_create_and_read(&path.join("input_1"), true)?;
-    let input_2 = open_or_create_and_read(&path.join("input_2"), false)?;
-    let answer_1 = open_or_create_and_read(&path.join("answer_1"), true)?;
-    let answer_2 = open_or_create_and_read(&path.join("answer_2"), true)?;
-
-    struct TestRunner {
-        inputs: MaybeShared<String>,
-        answer_1: String,
-        answer_2: String,
-    }
-
-    impl IODriver for TestRunner {
-        fn get_inputs(&self) -> MaybeShared<&str> {
-            self.inputs.as_deref()
-        }
-
-        fn validate(&self, part: Part, solution: &str) -> Option<bool> {
-            Some(match part {
-                Part::One => solution == self.answer_1,
-                Part::Two => solution == self.answer_2,
-            })
-        }
-    }
-
-    let inputs = if input_2.is_empty() {
-        MaybeShared::Shared(input_1)
-    } else {
-        MaybeShared::Separate(input_1, input_2)
-    };
-
-    Ok(Box::new(TestRunner {
-        inputs,
-        answer_1,
-        answer_2,
-    }))
+    Ok(std::fs::read_to_string(path)?)
 }
 
 struct DayResult {
     year: u16,
     day: u8,
     label: Option<&'static str>,
-    part_1: PartResult,
-    part_1_validated: Option<bool>,
-    part_2: PartResult,
-    part_2_validated: Option<bool>,
+    /// Answer of each part, or the result of each example in test mode.
+    part_1: String,
+    part_2: String,
+    /// Number of failed examples in test mode.
+    failed: usize,
     stats: MaybeShared<Duration>,
-}
-
-#[derive(Debug, Clone, Copy)]
-enum Part {
-    One,
-    Two,
-}
-
-trait IODriver {
-    fn get_inputs(&self) -> MaybeShared<&str>;
-    fn validate(&self, _part: Part, _solution: &str) -> Option<bool> {
-        None
-    }
 }
 
 fn instrument<T>(f: impl FnOnce() -> T) -> (T, Duration) {

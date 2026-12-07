@@ -5,7 +5,7 @@ use common::{
 
 use itertools::Itertools;
 
-register_solver!(2026, 3, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl DualDaySolver for Solver {
@@ -88,3 +88,24 @@ fn parse(input: &str) -> Map<bool> {
     );
     map
 }
+
+const EXAMPLE_1: &str = indoc! {"
+    #...#
+    .....
+    ..#.#
+    .....
+    #.#.#
+"};
+
+const EXAMPLE_2: &str = indoc! {"
+    #.###
+    .##.#
+    ##.##
+    .#.#.
+    .##.#
+"};
+
+register_examples!(
+    part_1: EXAMPLE_1 => 2,
+    part_2: EXAMPLE_2 => 5,
+);

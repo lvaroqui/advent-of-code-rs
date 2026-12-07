@@ -6,7 +6,7 @@ use common::{
 };
 use itertools::Itertools;
 
-register_solver!(2023, 3, Solver);
+register_solver!(Solver);
 
 pub struct Solver;
 

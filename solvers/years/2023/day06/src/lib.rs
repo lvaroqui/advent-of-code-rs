@@ -2,7 +2,7 @@ use chumsky::prelude::*;
 
 use common::prelude::*;
 
-register_solver!(2023, 6, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 #[derive(Debug)]

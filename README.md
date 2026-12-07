@@ -9,7 +9,7 @@ This repository provides facilities to make *Advent of Code* more enjoyable:
  - Automatically download inputs 🌐
  - Run one or more solutions, with builtin time measurements ⌚
  - Solution labeling to provide multiple versions for the same day 🏷️
- - Run solutions agains unit tests ⚗️
+ - Check solutions against the puzzle examples ⚗️
 
 # How to use ?
 
@@ -36,23 +36,43 @@ The solutions are run by the [cli](./solvers/cli/), here are a few example like 
 
 # Run all solutions
 ./cargo.sh run --release -- -y 2024
-
-# Run day 17 from 2024 against their tests
-./cargo.sh run --release -- -y 2024
 ```
 
-## Tests
+## Solvers and examples
 
-Tests are defined in the [solvers/tests](./solvers/tests/) folder, a test folder for a specific day should look like this:
+A day is a crate named `year<year>_day<day>` (e.g. `year2024_day07`), in [solvers/years](./solvers/years/). Its solvers and its puzzle examples register themselves for the year and day of the crate name:
+
+```rust
+register_solver!(Solver);
+register_solver!(SolverIterativeBruteForce, "iterative");
+
+const EXAMPLE: &str = indoc! {"
+    3   4
+    4   3
+"};
+
+register_examples!(
+    part_1: EXAMPLE => 11,
+    part_2: include_str!("../example_2.txt") => "4,6,3",
+);
 ```
-tests/
-  <year>/
-    <day>/
-      input_1
-      input_2 (optional, input_1 is used for part 2 if absent)
-      answer_1
-      answer_2
+
+- Write small examples inline with `indoc!`, which removes the indentation.
+- Put big examples (more than 20 lines) in a file next to `Cargo.toml`.
+- A part can have several examples: repeat `part_1:`.
+- The examples apply to every solver of the day, labeled or not.
+
+Use `-t` to check the solvers against the examples instead of solving the real input. It works with the other flags:
+
+```bash
+# Check all solvers of day 7 of 2024
+./cargo.sh run --release -- -y 2024 -d 7 -l all -t
+
+# Check all days of 2024
+./cargo.sh run --release -- -y 2024 -t
 ```
+
+The command fails if an example fails.
 
 # TODOs
 

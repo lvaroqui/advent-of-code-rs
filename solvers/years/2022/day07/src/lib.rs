@@ -3,7 +3,7 @@ use std::{
     rc::{Rc, Weak},
 };
 
-register_solver!(2022, 7, Solver);
+register_solver!(Solver);
 use common::prelude::*;
 
 pub struct Solver;

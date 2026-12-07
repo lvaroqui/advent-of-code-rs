@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use common::prelude::*;
 
-register_solver!(2022, 14, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 const START: (i32, i32) = (500, 0);

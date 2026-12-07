@@ -4,7 +4,7 @@ use common::prelude::*;
 
 use itertools::Itertools;
 
-register_solver!(2026, 1, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl MonoDaySolver for Solver {
@@ -26,3 +26,10 @@ impl MonoDaySolver for Solver {
         )
     }
 }
+
+const EXAMPLE: &str = include_str!("../example.txt");
+
+register_examples!(
+    part_1: EXAMPLE => 186276,
+    part_2: EXAMPLE => 193050,
+);

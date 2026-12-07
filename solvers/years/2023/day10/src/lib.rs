@@ -6,7 +6,7 @@ use common::{
 };
 use itertools::Itertools;
 
-register_solver!(2023, 10, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

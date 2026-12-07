@@ -2,7 +2,7 @@ use common::prelude::*;
 
 use chumsky::prelude::*;
 
-register_solver!(2024, 5, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl DualDaySolver for Solver {
@@ -117,3 +117,10 @@ fn parser() -> impl Parser<char, Input, Error = Simple<char>> {
         .then(list.separated_by(just("\n")))
         .map(|(rules, lists)| Input { lists, rules })
 }
+
+const EXAMPLE: &str = include_str!("../example.txt");
+
+register_examples!(
+    part_1: EXAMPLE => 143,
+    part_2: EXAMPLE => 123,
+);

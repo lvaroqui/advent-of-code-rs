@@ -1,6 +1,6 @@
 use common::prelude::*;
 
-register_solver!(2022, 5, Solver);
+register_solver!(Solver);
 pub struct Solver;
 
 impl DualDaySolver for Solver {
