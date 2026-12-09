@@ -42,10 +42,6 @@ impl DualDaySolver for Solver {
         PartResult::new(res)
     }
 
-    /// A quadrilateral is a square iff its diagonals:
-    ///   - share their midpoint (so it is a parallelogram),
-    ///   - have the same length (so it is also a rectangle),
-    ///   - are perpendicular (so it is also a rhombus).
     fn solve_2(&self, input: &str) -> PartResult {
         let map = parse(input);
 
@@ -55,25 +51,20 @@ impl DualDaySolver for Solver {
             .sorted()
             .collect_vec();
 
-        // Identify segment that share a midpoints
-        let segment_mid_points = coords
-            .iter()
-            .array_combinations()
-            .map(|[a, b]| (*a + *b, *a - *b))
-            .into_group_map()
-            .into_values();
+        let is_set = |p: Vec2| *map.get(p).unwrap_or(&false);
 
-        // In these, check if some are perpendicular and with the same length
-        let res = segment_mid_points
-            .map(|candidates| {
-                candidates
-                    .iter()
-                    .copied()
-                    .array_combinations()
-                    .filter(|[a, b]| a.scalar(*b) == 0 && a.square_norm() == b.square_norm())
-                    .count()
+        let res = coords
+            .iter()
+            .enumerate()
+            .flat_map(|(i, &a)| coords[i + 1..].iter().map(move |&b| (a, b)))
+            .filter(|&(a, b)| a.y < b.y)
+            .filter(|&(a, b)| {
+                let e = b - a;
+                // Rotate by 90deg and check if we have the other sides of the square
+                let r = vec2(-e.y, e.x);
+                is_set(a + r) && is_set(b + r)
             })
-            .sum::<usize>();
+            .count();
 
         PartResult::new(res)
     }
