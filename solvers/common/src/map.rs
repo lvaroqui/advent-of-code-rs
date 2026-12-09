@@ -102,11 +102,14 @@ impl<T> Map<T> {
 
     pub fn iter_mut(&mut self) -> impl Iterator<Item = (Vec2, &mut T)> {
         let width = self.width.max(1);
-        self.data.chunks_exact_mut(width).enumerate().flat_map(|(y, row)| {
-            row.iter_mut()
-                .enumerate()
-                .map(move |(x, val)| (vec2(x as i64, y as i64), val))
-        })
+        self.data
+            .chunks_exact_mut(width)
+            .enumerate()
+            .flat_map(|(y, row)| {
+                row.iter_mut()
+                    .enumerate()
+                    .map(move |(x, val)| (vec2(x as i64, y as i64), val))
+            })
     }
 
     /// Positions of all cells matching `pred`.
