@@ -925,6 +925,7 @@ dependencies = [
  "year2026_day03",
  "year2026_day08",
  "year2026_day09",
+ "year2026_day10",
 ]
 
 [[package]]
@@ -2730,6 +2731,15 @@ dependencies = [
 
 [[package]]
 name = "year2026_day09"
+version = "0.1.0"
+dependencies = [
+ "chumsky",
+ "common",
+ "itertools",
+]
+
+[[package]]
+name = "year2026_day10"
 version = "0.1.0"
 dependencies = [
  "chumsky",
