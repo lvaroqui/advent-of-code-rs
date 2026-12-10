@@ -177,6 +177,10 @@ impl<T> Map<T> {
     pub fn four_adjacent_pos_iter(&self, pos: Vec2) -> impl Iterator<Item = Vec2> + '_ {
         pos.four_adjacent_iter().filter(|&p| self.contains(p))
     }
+
+    pub fn len(&self) -> usize {
+        self.width() * self.height()
+    }
 }
 
 impl<T: std::fmt::Display> std::fmt::Display for Map<T> {
@@ -255,6 +259,14 @@ impl Vec2 {
         let x_rotated = (x * angle.cos()) - (y * angle.sin());
         let y_rotated = (y * angle.cos()) + (x * angle.sin());
         vec2(x_rotated as i64, y_rotated as i64)
+    }
+
+    pub fn rotate_90_cw(self) -> Self {
+        vec2(self.y, -self.x)
+    }
+
+    pub fn rotate_90_ccw(self) -> Self {
+        vec2(-self.y, self.x)
     }
 
     pub fn square_norm(&self) -> i64 {
