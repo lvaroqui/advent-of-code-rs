@@ -7,3 +7,5 @@ edition = "2021"
 common.workspace = true
 itertools.workspace = true
 chumsky.workspace = true
+priority-queue.workspace = true
+hashbrown.workspace = true

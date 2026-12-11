@@ -16,6 +16,8 @@ cached = "0.54.0"
 petgraph = { version = "0.6.5", features = ["rayon"] }
 pathfinding = "4.12"
 tinyvec = { version = "1.8.0", features = ["alloc"] }
+priority-queue = "2.7.0"
+hashbrown = { version = "0.17.2", features = ["default-hasher"] }
 
 [profile.release]
 debug = true
